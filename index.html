@@ -1,0 +1,2661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Manager | منصة إدارة المدرسين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          colors: {
+            navy: '#172554',
+            brand: { DEFAULT: '#2563EB', light: '#3B82F6', dark: '#1D4ED8' },
+            gold: '#D6A84F',
+            success: '#16A36A',
+            danger: '#DC4545',
+          },
+          boxShadow: {
+            card: '0 4px 20px -8px rgba(23, 37, 84, 0.12)',
+            premium: '0 30px 80px -30px rgba(23, 37, 84, 0.35)',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.4s ease-out',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+            slideUp: { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .gradient-text { background: linear-gradient(to left, #2563EB, #D6A84F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .grid-bg {
+      background-image: linear-gradient(to right, rgba(23,37,84,0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(23,37,84,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .dark .grid-bg {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+    }
+    .hidden-page { display: none; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+      100% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+    }
+    .pulse-badge { animation: pulse-ring 2s infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+
+  <!-- ============================================ -->
+  <!-- LANDING PAGE -->
+  <!-- ============================================ -->
+  <div id="page-landing" class="min-h-screen">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
+        <a href="#" class="flex items-center gap-2">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-white shadow-md">
+            <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="text-base font-extrabold">Teacher Manager</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">TM · SaaS</div>
+          </div>
+        </a>
+        <nav class="hidden items-center gap-8 md:flex">
+          <a href="#features" class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">المميزات</a>
+          <a href="#how" class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">كيف يعمل</a>
+          <a href="#portals" class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">البوابات</a>
+          <a href="#faq" class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">الأسئلة</a>
+        </nav>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleTheme()" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">
+            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+            <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+          </button>
+          <button onclick="showLogin()" class="rounded-lg px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">تسجيل الدخول</button>
+          <button onclick="showLogin()" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark shadow-sm">ابدأ الآن</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 grid-bg opacity-60"></div>
+      <div class="absolute -top-40 left-0 h-96 w-96 rounded-full bg-brand/20 blur-3xl"></div>
+      <div class="absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-gold/20 blur-3xl"></div>
+      <div class="relative mx-auto max-w-7xl px-4 py-20 md:py-32 md:px-8">
+        <div class="mx-auto max-w-3xl text-center">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-1.5 text-xs font-semibold text-gold">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+            منصة SaaS عربية متكاملة · RTL · Light & Dark
+          </div>
+          <h1 class="text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
+            أدر مدرستك التعليمية
+            <br />
+            <span class="gradient-text">من مكان واحد</span>
+          </h1>
+          <p class="mx-auto mt-6 max-w-2xl text-lg text-slate-600 dark:text-slate-400 md:text-xl">
+            Teacher Manager منصة متكاملة لإدارة الطلاب والمجموعات والحصص والحضور والامتحانات والمدفوعات والتقارير — مع بوابات مخصصة للطالب وولي الأمر.
+          </p>
+          <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button onclick="showLogin()" class="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-dark">
+              ابدأ الآن مجاناً <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            </button>
+            <button onclick="showLogin()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-3 text-base font-semibold hover:bg-slate-50 dark:hover:bg-slate-700">شاهد لوحة التحكم</button>
+          </div>
+          <div class="mt-12 grid grid-cols-3 gap-4 text-center md:gap-8">
+            <div class="flex flex-col items-center gap-2">
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <i data-lucide="users" class="h-5 w-5 text-brand"></i>
+              </div>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 md:text-sm">+500 مدرس</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <i data-lucide="trending-up" class="h-5 w-5 text-brand"></i>
+              </div>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 md:text-sm">+20K طالب</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <i data-lucide="shield-check" class="h-5 w-5 text-brand"></i>
+              </div>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 md:text-sm">آمن 100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Preview -->
+        <div class="relative mx-auto mt-16 max-w-5xl">
+          <div class="absolute -inset-4 rounded-3xl bg-gradient-to-r from-brand/20 via-gold/20 to-brand/20 blur-2xl"></div>
+          <div class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 shadow-premium">
+            <div class="rounded-xl bg-gradient-to-br from-navy to-brand p-6 text-white">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold text-white/80">لوحة تحكم المدرس · TM</div>
+                <div class="flex gap-1.5">
+                  <div class="h-2.5 w-2.5 rounded-full bg-red-400"></div>
+                  <div class="h-2.5 w-2.5 rounded-full bg-yellow-400"></div>
+                  <div class="h-2.5 w-2.5 rounded-full bg-green-400"></div>
+                </div>
+              </div>
+              <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                  <div class="text-xs text-white/70">الطلاب</div>
+                  <div class="mt-1 text-2xl font-extrabold">248</div>
+                </div>
+                <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                  <div class="text-xs text-white/70">المجموعات</div>
+                  <div class="mt-1 text-2xl font-extrabold">12</div>
+                </div>
+                <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                  <div class="text-xs text-white/70">الحصص</div>
+                  <div class="mt-1 text-2xl font-extrabold">18</div>
+                </div>
+                <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                  <div class="text-xs text-white/70">الإيرادات</div>
+                  <div class="mt-1 text-2xl font-extrabold">32K ج</div>
+                </div>
+              </div>
+              <div class="mt-6 flex h-24 items-end gap-1.5 rounded-xl border-t border-white/10 bg-gradient-to-t from-white/5 to-transparent p-3">
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 40%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 55%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 42%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 65%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 78%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 68%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 85%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 92%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 80%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 95%"></div>
+                <div class="flex-1 rounded-t bg-gold/80" style="height: 88%"></div>
+                <div class="flex-1 rounded-t bg-gold" style="height: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="border-t border-slate-200 dark:border-slate-800 py-24">
+      <div class="mx-auto max-w-7xl px-4 md:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="text-sm font-semibold text-brand">المميزات</div>
+          <h2 class="mt-2 text-3xl font-extrabold md:text-4xl">كل ما تحتاجه لإدارة مدرستك</h2>
+          <p class="mt-4 text-slate-600 dark:text-slate-400">أدوات متكاملة صُممت خصيصاً للمدرس العربي — بواجهة عربية أنيقة وسريعة.</p>
+        </div>
+        <div id="features-grid" class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="border-t border-slate-200 dark:border-slate-800 py-24 bg-slate-50/50 dark:bg-slate-900/30">
+      <div class="mx-auto max-w-7xl px-4 md:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="text-sm font-semibold text-gold">كيف يعمل؟</div>
+          <h2 class="mt-2 text-3xl font-extrabold md:text-4xl">ابدأ في 4 خطوات</h2>
+        </div>
+        <div class="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6">
+            <div class="absolute -top-4 left-6 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-sm font-extrabold text-white shadow-lg">01</div>
+            <div class="mt-4 text-lg font-bold">أنشئ حسابك</div>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">سجّل كمدرس في دقيقة واحدة.</p>
+          </div>
+          <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6">
+            <div class="absolute -top-4 left-6 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-sm font-extrabold text-white shadow-lg">02</div>
+            <div class="mt-4 text-lg font-bold">نظّم مجموعاتك</div>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">أنشئ المجموعات واربط الطلاب.</p>
+          </div>
+          <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6">
+            <div class="absolute -top-4 left-6 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-sm font-extrabold text-white shadow-lg">03</div>
+            <div class="mt-4 text-lg font-bold">أدر حصصك</div>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">حضور، امتحانات، واجبات ونتائج.</p>
+          </div>
+          <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6">
+            <div class="absolute -top-4 left-6 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-sm font-extrabold text-white shadow-lg">04</div>
+            <div class="mt-4 text-lg font-bold">تابع وأربح</div>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">إيرادات، مستحقات وتقارير دقيقة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portals -->
+    <section id="portals" class="border-t border-slate-200 dark:border-slate-800 py-24">
+      <div class="mx-auto max-w-7xl px-4 md:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="text-sm font-semibold text-brand">البوابات</div>
+          <h2 class="mt-2 text-3xl font-extrabold md:text-4xl">أربع بوابات · رحلة واحدة</h2>
+          <p class="mt-4 text-slate-600 dark:text-slate-400">كل نوع حساب له واجهته وصلاحياته، مع فصل واضح للبيانات.</p>
+        </div>
+        <div class="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div class="group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 hover:shadow-premium transition">
+            <div class="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-navy to-blue-900 opacity-10"></div>
+            <div class="relative mb-4 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-navy to-blue-900 text-white shadow-md">
+              <i data-lucide="shield-check" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative text-lg font-bold">مدير المنصة</h3>
+            <p class="relative mt-2 text-sm text-slate-500 dark:text-slate-400">إدارة المدرسين والاشتراكات ومراقبة النشاط.</p>
+          </div>
+          <div class="group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 hover:shadow-premium transition">
+            <div class="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-brand to-blue-700 opacity-10"></div>
+            <div class="relative mb-4 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-brand to-blue-700 text-white shadow-md">
+              <i data-lucide="graduation-cap" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative text-lg font-bold">المدرس</h3>
+            <p class="relative mt-2 text-sm text-slate-500 dark:text-slate-400">طلاب ومجموعات وحصص وامتحانات ومالية.</p>
+          </div>
+          <div class="group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 hover:shadow-premium transition">
+            <div class="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-success to-emerald-700 opacity-10"></div>
+            <div class="relative mb-4 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-success to-emerald-700 text-white shadow-md">
+              <i data-lucide="users" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative text-lg font-bold">الطلاب</h3>
+            <p class="relative mt-2 text-sm text-slate-500 dark:text-slate-400">حساب واحد لأكثر من مدرس — حصص وامتحانات.</p>
+          </div>
+          <div class="group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 hover:shadow-premium transition">
+            <div class="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-gold to-amber-600 opacity-10"></div>
+            <div class="relative mb-4 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-gold to-amber-600 text-white shadow-md">
+              <i data-lucide="user-check" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative text-lg font-bold">ولي الأمر</h3>
+            <p class="relative mt-2 text-sm text-slate-500 dark:text-slate-400">متابعة الأبناء في مكان واحد.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="border-t border-slate-200 dark:border-slate-800 py-24">
+      <div class="mx-auto max-w-3xl px-4 md:px-8">
+        <div class="text-center">
+          <div class="text-sm font-semibold text-brand">الأسئلة الشائعة</div>
+          <h2 class="mt-2 text-3xl font-extrabold md:text-4xl">عندك سؤال؟</h2>
+        </div>
+        <div id="faq-list" class="mt-12 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="mx-auto max-w-7xl px-4 py-16 md:px-8">
+        <div class="grid gap-10 md:grid-cols-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-white">
+                <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold">Teacher Manager</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">TM · SaaS</div>
+              </div>
+            </div>
+            <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">منصة عربية متكاملة لإدارة أعمال المدرسين والطلاب وأولياء الأمور.</p>
+          </div>
+          <div>
+            <div class="text-sm font-bold">المنصة</div>
+            <ul class="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
+              <li><a href="#features" class="hover:text-slate-900 dark:hover:text-white">المميزات</a></li>
+              <li><a href="#faq" class="hover:text-slate-900 dark:hover:text-white">الأسئلة</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-sm font-bold">الدخول</div>
+            <ul class="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
+              <li><a href="#" onclick="showLogin('teacher')" class="hover:text-slate-900 dark:hover:text-white">المدرس</a></li>
+              <li><a href="#" onclick="showLogin('student')" class="hover:text-slate-900 dark:hover:text-white">الطالب</a></li>
+              <li><a href="#" onclick="showLogin('parent')" class="hover:text-slate-900 dark:hover:text-white">ولي الأمر</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-sm font-bold">تواصل</div>
+            <ul class="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
+              <li class="flex items-center gap-2"><i data-lucide="mail" class="h-4 w-4"></i> hello@tm.app</li>
+              <li class="flex items-center gap-2"><i data-lucide="phone" class="h-4 w-4"></i> +20 100 000 0000</li>
+              <li class="flex items-center gap-2"><i data-lucide="map-pin" class="h-4 w-4"></i> القاهرة، مصر</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 pt-6 text-xs text-slate-500 dark:text-slate-400 md:flex-row">
+          <div>© 2025 Teacher Manager. جميع الحقوق محفوظة.</div>
+          <div class="flex gap-6"><a href="#">سياسة الخصوصية</a><a href="#">الشروط والأحكام</a></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- LOGIN MODAL -->
+  <!-- ============================================ -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-8 shadow-premium animate-slide-up">
+      <div class="mb-6 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-white">
+            <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+          </div>
+          <div class="text-lg font-extrabold">أهلاً بعودتك 👋</div>
+        </div>
+        <button onclick="hideLogin()" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <p class="mb-6 text-sm text-slate-500 dark:text-slate-400">سجّل دخولك للوصول إلى لوحة التحكم.</p>
+
+      <div id="role-selector" class="mb-4 grid grid-cols-2 gap-2">
+        <button data-role="teacher" onclick="selectRole('teacher')" class="role-btn rounded-lg border-2 border-brand bg-brand/5 p-3 text-sm font-semibold text-brand">
+          <i data-lucide="graduation-cap" class="mx-auto mb-1 h-5 w-5"></i>
+          مدرس
+        </button>
+        <button data-role="student" onclick="selectRole('student')" class="role-btn rounded-lg border-2 border-slate-200 dark:border-slate-700 p-3 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+          <i data-lucide="users" class="mx-auto mb-1 h-5 w-5"></i>
+          طالب
+        </button>
+        <button data-role="parent" onclick="selectRole('parent')" class="role-btn rounded-lg border-2 border-slate-200 dark:border-slate-700 p-3 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+          <i data-lucide="user-check" class="mx-auto mb-1 h-5 w-5"></i>
+          ولي أمر
+        </button>
+        <button data-role="admin" onclick="selectRole('admin')" class="role-btn rounded-lg border-2 border-slate-200 dark:border-slate-700 p-3 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+          <i data-lucide="shield-check" class="mx-auto mb-1 h-5 w-5"></i>
+          أدمن
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="mb-1.5 block text-sm font-medium">البريد الإلكتروني</label>
+          <input id="login-email" type="email" value="teacher@tm.app" class="h-11 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium">كلمة المرور</label>
+          <input id="login-password" type="password" value="Demo@1234" class="h-11 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+        </div>
+        <button onclick="doLogin()" class="w-full rounded-lg bg-brand py-3 text-sm font-semibold text-white hover:bg-brand-dark">
+          تسجيل الدخول
+        </button>
+        <div class="rounded-lg border border-dashed border-gold/40 bg-gold/5 p-3 text-center text-xs text-slate-500 dark:text-slate-400">
+          <strong class="text-gold">وضع تجريبي:</strong> اضغط "تسجيل الدخول" مباشرة
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- TEACHER DASHBOARD -->
+  <!-- ============================================ -->
+  <div id="page-teacher" class="hidden-page min-h-screen">
+
+    <!-- Sidebar (overlay for mobile) -->
+    <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden bg-navy/40 backdrop-blur-sm lg:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="teacher-sidebar" class="fixed inset-y-0 right-0 z-50 flex w-64 flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-transform translate-x-full lg:translate-x-0">
+      <div class="flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4">
+        <a href="#" onclick="goTeacher('dashboard')" class="flex items-center gap-2">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-navy text-white">
+            <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold">Teacher Manager</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">لوحة المدرس</div>
+          </div>
+        </a>
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+
+      <nav id="teacher-nav" class="flex-1 overflow-y-auto p-3 space-y-0.5"></nav>
+
+      <div class="border-t border-slate-200 dark:border-slate-800 p-3">
+        <div class="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 dark:bg-slate-800 p-2">
+          <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-navy text-xs font-bold text-white">أ.م</div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-xs font-bold">أحمد محمود</div>
+            <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">مدرس</div>
+          </div>
+        </div>
+        <button onclick="doLogout()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-danger hover:bg-danger/10">
+          <i data-lucide="log-out" class="h-4 w-4"></i> تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex min-h-screen flex-col lg:mr-64">
+      <!-- Topbar -->
+      <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl px-4 md:px-8">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+        <div class="relative max-w-md flex-1">
+          <i data-lucide="search" class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+          <input placeholder="ابحث..." class="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pr-10 pl-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="relative grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+            <span class="absolute -top-1 -left-1 grid h-4 w-4 place-items-center rounded-full bg-danger text-[10px] font-bold text-white">3</span>
+          </button>
+          <button onclick="toggleTheme()" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+            <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+          </button>
+          <div class="mr-2 flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1">
+            <div class="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-brand to-navy text-[10px] font-bold text-white">أ.م</div>
+            <div class="hidden text-xs font-bold sm:block">أ. أحمد</div>
+          </div>
+        </div>
+      </header>
+
+      <main id="teacher-main" class="flex-1 p-4 md:p-8"></main>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- STUDENT PORTAL -->
+  <!-- ============================================ -->
+  <div id="page-student" class="hidden-page min-h-screen bg-slate-50 dark:bg-slate-950">
+
+    <aside id="student-sidebar" class="fixed inset-y-0 right-0 z-50 flex w-64 flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-transform translate-x-full lg:translate-x-0">
+      <div class="flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4">
+        <div class="flex items-center gap-2">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-success to-emerald-700 text-white">
+            <i data-lucide="book-open" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold">Teacher Manager</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">بوابة الطالب</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+
+      <nav id="student-nav" class="flex-1 overflow-y-auto p-3 space-y-0.5"></nav>
+
+      <div class="border-t border-slate-200 dark:border-slate-800 p-3">
+        <div class="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 dark:bg-slate-800 p-2">
+          <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-success to-emerald-700 text-xs font-bold text-white">م.ع</div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-xs font-bold">محمد علي</div>
+            <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">طالب</div>
+          </div>
+        </div>
+        <button onclick="doLogout()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-danger hover:bg-danger/10">
+          <i data-lucide="log-out" class="h-4 w-4"></i> تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex min-h-screen flex-col lg:mr-64">
+      <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl px-4 md:px-8">
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="menu" class="h-5 w-5"></i></button>
+        <div class="flex-1"></div>
+        <div class="flex items-center gap-2">
+          <button class="relative grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+            <span class="absolute -top-1 -left-1 grid h-4 w-4 place-items-center rounded-full bg-danger text-[10px] font-bold text-white">1</span>
+          </button>
+          <button onclick="toggleTheme()" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+            <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+          </button>
+          <div class="mr-2 flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1">
+            <div class="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-success to-emerald-700 text-[10px] font-bold text-white">م.ع</div>
+            <div class="hidden text-xs font-bold sm:block">محمد علي</div>
+          </div>
+        </div>
+      </header>
+      <main id="student-main" class="flex-1 p-4 md:p-8"></main>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- PARENT PORTAL -->
+  <!-- ============================================ -->
+  <div id="page-parent" class="hidden-page min-h-screen bg-slate-50 dark:bg-slate-950">
+
+    <aside id="parent-sidebar" class="fixed inset-y-0 right-0 z-50 flex w-64 flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-transform translate-x-full lg:translate-x-0">
+      <div class="flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4">
+        <div class="flex items-center gap-2">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold to-amber-600 text-white">
+            <i data-lucide="user-check" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold">Teacher Manager</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">بوابة ولي الأمر</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+
+      <nav id="parent-nav" class="flex-1 overflow-y-auto p-3 space-y-0.5"></nav>
+
+      <div class="border-t border-slate-200 dark:border-slate-800 p-3">
+        <div class="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 dark:bg-slate-800 p-2">
+          <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold to-amber-600 text-xs font-bold text-white">م.ع</div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-xs font-bold">أ. محمد علي</div>
+            <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">ولي أمر</div>
+          </div>
+        </div>
+        <button onclick="doLogout()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-danger hover:bg-danger/10">
+          <i data-lucide="log-out" class="h-4 w-4"></i> تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex min-h-screen flex-col lg:mr-64">
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl px-4 md:px-8">
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="menu" class="h-5 w-5"></i></button>
+        <div class="text-sm font-semibold text-slate-500 dark:text-slate-400">بوابة ولي الأمر</div>
+        <div class="flex items-center gap-2">
+          <button class="relative grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+          </button>
+          <button onclick="toggleTheme()" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+            <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </header>
+      <main id="parent-main" class="flex-1 p-4 md:p-8"></main>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- ADMIN PANEL -->
+  <!-- ============================================ -->
+  <div id="page-admin" class="hidden-page min-h-screen bg-slate-50 dark:bg-slate-950">
+
+    <aside id="admin-sidebar" class="fixed inset-y-0 right-0 z-50 flex w-64 flex-col bg-navy text-white transition-transform translate-x-full lg:translate-x-0">
+      <div class="flex h-16 items-center justify-between border-b border-white/10 px-4">
+        <div class="flex items-center gap-2">
+          <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-gold to-amber-600 text-navy">
+            <i data-lucide="shield" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-extrabold">Teacher Manager</div>
+            <div class="text-[10px] text-white/60">لوحة الإدارة</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+
+      <nav id="admin-nav" class="flex-1 overflow-y-auto p-3 space-y-0.5"></nav>
+
+      <div class="border-t border-white/10 p-3">
+        <div class="mb-2 flex items-center gap-2 rounded-lg bg-white/5 p-2">
+          <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold to-amber-600 text-xs font-bold text-navy">م.م</div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-xs font-bold">مدير المنصة</div>
+            <div class="truncate text-[10px] text-white/60">Super Admin</div>
+          </div>
+        </div>
+        <button onclick="doLogout()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-300 hover:bg-red-500/10">
+          <i data-lucide="log-out" class="h-4 w-4"></i> تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex min-h-screen flex-col lg:mr-64">
+      <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl px-4 md:px-8">
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="menu" class="h-5 w-5"></i></button>
+        <div class="relative max-w-md flex-1">
+          <i data-lucide="search" class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+          <input placeholder="ابحث عن مدرس، طالب..." class="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pr-10 pl-4 text-sm" />
+        </div>
+        <button onclick="toggleTheme()" class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+          <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+        </button>
+      </header>
+      <main id="admin-main" class="flex-1 p-4 md:p-8"></main>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SCRIPTS -->
+  <!-- ============================================ -->
+  <script>
+    // ============ THEME ============
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+      lucide.createIcons();
+    }
+    if (localStorage.getItem('theme') === 'dark' ||
+        (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+
+    // ============ PAGE NAVIGATION ============
+    function hideAllPages() {
+      ['landing', 'teacher', 'student', 'parent', 'admin'].forEach(p => {
+        document.getElementById(`page-${p}`).classList.add('hidden-page');
+      });
+    }
+    function showPage(name) {
+      hideAllPages();
+      document.getElementById(`page-${name}`).classList.remove('hidden-page');
+      window.scrollTo(0, 0);
+      lucide.createIcons();
+    }
+
+    // ============ LOGIN ============
+    let selectedRole = 'teacher';
+    const roleEmails = {
+      teacher: 'teacher@tm.app',
+      student: 'student1@tm.app',
+      parent: 'parent@tm.app',
+      admin: 'admin@tm.app',
+    };
+
+    function showLogin(role = 'teacher') {
+      document.getElementById('login-modal').classList.remove('hidden');
+      document.getElementById('login-modal').classList.add('flex');
+      selectRole(role);
+    }
+    function hideLogin() {
+      document.getElementById('login-modal').classList.add('hidden');
+      document.getElementById('login-modal').classList.remove('flex');
+    }
+    function selectRole(role) {
+      selectedRole = role;
+      document.querySelectorAll('.role-btn').forEach(b => {
+        const isActive = b.dataset.role === role;
+        b.className = `role-btn rounded-lg border-2 p-3 text-sm font-semibold ${isActive ? 'border-brand bg-brand/5 text-brand' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'}`;
+      });
+      document.getElementById('login-email').value = roleEmails[role];
+    }
+    function doLogin() {
+      hideLogin();
+      if (selectedRole === 'teacher') { showPage('teacher'); renderTeacherDashboard(); }
+      else if (selectedRole === 'student') { showPage('student'); renderStudentHome(); }
+      else if (selectedRole === 'parent') { showPage('parent'); renderParentHome(); }
+      else if (selectedRole === 'admin') { showPage('admin'); renderAdminHome(); }
+    }
+    function doLogout() {
+      showPage('landing');
+    }
+
+    // ============ SIDEBAR ============
+    function toggleSidebar() {
+      const sidebar = document.querySelector('#page-teacher:not(.hidden-page) aside') ||
+                     document.querySelector('#page-student:not(.hidden-page) aside') ||
+                     document.querySelector('#page-parent:not(.hidden-page) aside') ||
+                     document.querySelector('#page-admin:not(.hidden-page) aside');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (sidebar) {
+        const isOpen = !sidebar.classList.contains('translate-x-full');
+        if (isOpen) sidebar.classList.add('translate-x-full');
+        else sidebar.classList.remove('translate-x-full');
+      }
+      if (overlay) overlay.classList.toggle('hidden');
+    }
+
+    // ============ LANDING DATA ============
+    const features = [
+      { icon: 'users', title: 'إدارة الطلاب والمجموعات', desc: 'ملفات شخصية كاملة وتسجيل في المجموعات.' },
+      { icon: 'calendar', title: 'جدول الحصص الذكي', desc: 'تنظيم يومي وأسبوعي مع التحقق من التعارض.' },
+      { icon: 'check-square', title: 'حضور وغياب دقيق', desc: 'حاضر، غائب، متأخر — مع نسب حضور.' },
+      { icon: 'file-text', title: 'امتحانات وبنك أسئلة', desc: 'إلكترونية أو ورقية مع تصحيح تلقائي.' },
+      { icon: 'wallet', title: 'إدارة مالية كاملة', desc: 'مدفوعات، مصروفات، إيصالات وتقارير.' },
+      { icon: 'bar-chart-3', title: 'تقارير وإحصائيات', desc: 'تابع أداء الطلاب والمجموعات والإيرادات.' },
+      { icon: 'bell', title: 'إشعارات وإعلانات', desc: 'أرسل إعلانات فورية لكل الطلاب.' },
+      { icon: 'shield-check', title: 'أمان وعزل بيانات', desc: 'كل مدرس له مساحة مستقلة تماماً.' },
+    ];
+    document.getElementById('features-grid').innerHTML = features.map(f => `
+      <div class="group rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 transition hover:-translate-y-1 hover:shadow-premium">
+        <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white transition">
+          <i data-lucide="${f.icon}" class="h-5 w-5"></i>
+        </div>
+        <h3 class="text-base font-bold">${f.title}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">${f.desc}</p>
+      </div>
+    `).join('');
+
+    const faqs = [
+      { q: 'هل المنصة تدعم اللغة العربية بالكامل؟', a: 'نعم، المنصة مبنية بواجهة عربية كاملة واتجاه RTL، مع دعم الوضع الفاتح والداكن.' },
+      { q: 'هل يمكن للطالب التعامل مع أكثر من مدرس؟', a: 'بالتأكيد، الطالب يمتلك حساباً واحداً متكاملاً يمكنه من متابعة جميع مدرسيه.' },
+      { q: 'هل بياناتي وبيانات طلابي آمنة؟', a: 'نعم، جميع البيانات مشفرة، والصلاحيات يتم التحقق منها على السيرفر.' },
+      { q: 'هل يوجد تطبيق موبايل؟', a: 'الموقع متجاوب بالكامل، ونعمل على تطبيق PWA ثم Android و iOS.' },
+    ];
+    document.getElementById('faq-list').innerHTML = faqs.map((f, i) => `
+      <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        <button onclick="toggleFaq(${i})" class="flex w-full items-center justify-between gap-4 p-5 text-start text-sm font-semibold">
+          ${f.q}
+          <i data-lucide="chevron-down" id="faq-icon-${i}" class="h-4 w-4 transition"></i>
+        </button>
+        <div id="faq-answer-${i}" class="hidden border-t border-slate-200 dark:border-slate-700 px-5 py-4 text-sm text-slate-500 dark:text-slate-400">${f.a}</div>
+      </div>
+    `).join('');
+    function toggleFaq(i) {
+      document.getElementById(`faq-answer-${i}`).classList.toggle('hidden');
+      document.getElementById(`faq-icon-${i}`).classList.toggle('rotate-180');
+    }
+
+    // ============ TEACHER DATA ============
+    const navItems = [
+      { id: 'dashboard', label: 'الرئيسية', icon: 'layout-dashboard' },
+      { id: 'students', label: 'الطلاب', icon: 'users' },
+      { id: 'groups', label: 'المجموعات', icon: 'users-round' },
+      { id: 'lessons', label: 'الحصص والجداول', icon: 'calendar' },
+      { id: 'attendance', label: 'الحضور', icon: 'check-square' },
+      { id: 'exams', label: 'الامتحانات', icon: 'file-text' },
+      { id: 'questions', label: 'بنك الأسئلة', icon: 'help-circle' },
+      { id: 'assignments', label: 'الواجبات', icon: 'clipboard-list' },
+      { id: 'finance', label: 'الإدارة المالية', icon: 'wallet' },
+      { id: 'reports', label: 'التقارير', icon: 'bar-chart-3' },
+      { id: 'announcements', label: 'الإعلانات', icon: 'megaphone' },
+      { id: 'assistants', label: 'المساعدون', icon: 'user-cog' },
+      { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+    ];
+
+    function renderTeacherNav(active) {
+      document.getElementById('teacher-nav').innerHTML = navItems.map(i => `
+        <button onclick="goTeacher('${i.id}')" class="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active === i.id ? 'bg-brand text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+          <i data-lucide="${i.icon}" class="h-4 w-4"></i>
+          ${i.label}
+        </button>
+      `).join('');
+    }
+
+    function goTeacher(section) {
+      renderTeacherNav(section);
+      if (section === 'dashboard') renderTeacherDashboard();
+      else if (section === 'students') renderStudents();
+      else if (section === 'groups') renderGroups();
+      else if (section === 'lessons') renderLessons();
+      else if (section === 'attendance') renderAttendance();
+      else if (section === 'exams') renderExams();
+      else if (section === 'questions') renderQuestionBank();
+      else if (section === 'assignments') renderAssignments();
+      else if (section === 'finance') renderFinance();
+      else if (section === 'reports') renderReports();
+      else if (section === 'announcements') renderAnnouncements();
+      else if (section === 'assistants') renderAssistants();
+      else if (section === 'settings') renderSettings();
+      toggleSidebarIfOpen();
+      lucide.createIcons();
+    }
+
+    function toggleSidebarIfOpen() {
+      const sidebar = document.querySelector('#page-teacher aside');
+      if (sidebar && window.innerWidth < 1024) sidebar.classList.add('translate-x-full');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    const mockStudents = [
+      { id: 's1', name: 'محمد علي', phone: '01012345678', grade: 'الثالث الثانوي', groups: ['المتفوقين', 'المراجعة'], status: 'active', attendance: 94 },
+      { id: 's2', name: 'سارة حسن', phone: '01198765432', grade: 'الثالث الثانوي', groups: ['المتفوقين'], status: 'active', attendance: 88 },
+      { id: 's3', name: 'يوسف إبراهيم', phone: '01234567891', grade: 'الثاني الثانوي', groups: ['التأسيس'], status: 'pending', attendance: 72 },
+      { id: 's4', name: 'مريم خالد', phone: '01098761234', grade: 'الثالث الثانوي', groups: ['المتفوقين', 'المراجعة'], status: 'active', attendance: 97 },
+      { id: 's5', name: 'عمر ياسر', phone: '01556781234', grade: 'الثاني الثانوي', groups: ['التأسيس'], status: 'expired', attendance: 63 },
+      { id: 's6', name: 'نور عبد الله', phone: '01112348876', grade: 'الثالث الثانوي', groups: ['المراجعة'], status: 'active', attendance: 90 },
+      { id: 's7', name: 'أحمد فتحي', phone: '01277889900', grade: 'الأول الثانوي', groups: ['التأسيس'], status: 'active', attendance: 85 },
+    ];
+
+    const mockGroups = [
+      { id: 'g1', name: 'المتفوقين', subject: 'رياضيات', grade: 'الثالث الثانوي', students: 24, schedule: 'السبت 6:00 م', location: 'قاعة A1', fee: 500, color: 'from-blue-500 to-indigo-600' },
+      { id: 'g2', name: 'المراجعة', subject: 'رياضيات', grade: 'الثالث الثانوي', students: 18, schedule: 'الاثنين 7:00 م', location: 'قاعة A2', fee: 400, color: 'from-emerald-500 to-teal-600' },
+      { id: 'g3', name: 'التأسيس', subject: 'رياضيات', grade: 'الثاني الثانوي', students: 15, schedule: 'الأربعاء 5:00 م', location: 'أونلاين', fee: 300, color: 'from-amber-500 to-orange-600' },
+    ];
+
+    const mockLessons = [
+      { day: 'السبت', time: '6:00 م', title: 'التفاضل - مراجعة', group: 'المتفوقين', location: 'قاعة A1', color: 'bg-brand' },
+      { day: 'الاثنين', time: '7:00 م', title: 'التكامل - الدرس 3', group: 'المراجعة', location: 'قاعة A2', color: 'bg-success' },
+      { day: 'الأربعاء', time: '5:00 م', title: 'الأساسيات', group: 'التأسيس', location: 'أونلاين', color: 'bg-gold' },
+      { day: 'الخميس', time: '8:00 م', title: 'مراجعة نهائية', group: 'المتفوقين', location: 'قاعة A1', color: 'bg-brand' },
+    ];
+
+    const mockExams = [
+      { title: 'امتحان الشهر الأول', group: 'المتفوقين', total: 20, duration: 60, status: 'published', mode: 'أونلاين' },
+      { title: 'اختبار التفاضل', group: 'المتفوقين', total: 15, duration: 45, status: 'draft', mode: 'ورقي' },
+      { title: 'امتحان نصف الترم', group: 'المراجعة', total: 30, duration: 90, status: 'scheduled', mode: 'أونلاين' },
+    ];
+
+    const mockPayments = [
+      { student: 'محمد علي', amount: 500, date: '2024-10-01', method: 'كاش' },
+      { student: 'سارة حسن', amount: 500, date: '2024-09-30', method: 'فودافون كاش' },
+      { student: 'مريم خالد', amount: 400, date: '2024-09-28', method: 'كاش' },
+      { student: 'عمر ياسر', amount: 300, date: '2024-09-25', method: 'تحويل بنكي' },
+    ];
+
+    // ============ STAT CARD ============
+    function statCard(label, value, icon, color = 'brand', trend) {
+      const colors = {
+        brand: 'bg-brand/10 text-brand',
+        success: 'bg-success/10 text-success',
+        gold: 'bg-gold/10 text-gold',
+        navy: 'bg-navy/10 text-navy',
+        danger: 'bg-danger/10 text-danger',
+      };
+      return `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card transition hover:shadow-premium">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">${label}</div>
+              <div class="mt-1 text-2xl font-extrabold">${value}</div>
+            </div>
+            <div class="grid h-10 w-10 place-items-center rounded-xl ${colors[color]}">
+              <i data-lucide="${icon}" class="h-5 w-5"></i>
+            </div>
+          </div>
+          ${trend ? `<div class="mt-3 inline-flex items-center gap-1 rounded-full ${trend.up ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'} px-2 py-0.5 text-[11px] font-semibold">
+            <i data-lucide="${trend.up ? 'arrow-up' : 'arrow-down'}" class="h-3 w-3"></i>
+            ${trend.value}% مقارنة بالشهر السابق
+          </div>` : ''}
+        </div>
+      `;
+    }
+
+    function formatCurrency(n) {
+      return new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 }).format(n);
+    }
+    function formatDate(d) {
+      return new Date(d).toLocaleDateString('ar-EG', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    // ============ TEACHER DASHBOARD ============
+    function renderTeacherDashboard() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">أهلاً أ. أحمد 👋</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">إليك نظرة سريعة على أدائك هذا الشهر.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="goTeacher('students')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+                <i data-lucide="plus" class="h-4 w-4"></i> طالب
+              </button>
+              <button onclick="goTeacher('groups')" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-50">
+                <i data-lucide="plus" class="h-4 w-4"></i> مجموعة
+              </button>
+              <button onclick="goTeacher('exams')" class="inline-flex items-center gap-1 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white hover:bg-gold/90">
+                <i data-lucide="plus" class="h-4 w-4"></i> امتحان
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('إجمالي الطلاب', '248', 'users', 'brand', { value: 12, up: true })}
+            ${statCard('المجموعات', '12', 'users-round', 'gold', { value: 4, up: true })}
+            ${statCard('حصص اليوم', '18', 'calendar', 'navy')}
+            ${statCard('الإيرادات', '32,500 ج', 'wallet', 'success', { value: 8, up: true })}
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold">الإيرادات والمصروفات</h3>
+                <span class="inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">آخر 6 شهور</span>
+              </div>
+              <div class="p-6 pt-2">
+                <canvas id="revenueChart" height="180"></canvas>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold">حصص اليوم</h3>
+                <button onclick="goTeacher('lessons')" class="text-xs font-semibold text-brand hover:underline">عرض الكل</button>
+              </div>
+              <div class="p-6 pt-2 space-y-3">
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold">التفاضل - مراجعة نهائية</div>
+                      <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">المتفوقين · قاعة A1</div>
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">6:00 م</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold">التكامل - الدرس الثالث</div>
+                      <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">المراجعة · قاعة A2</div>
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">8:00 م</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-3 text-center text-xs text-slate-500 dark:text-slate-400">
+                  <i data-lucide="calendar" class="mx-auto mb-1 h-4 w-4"></i>
+                  لا يوجد حصص أخرى اليوم
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold">آخر المدفوعات</h3>
+                <button onclick="goTeacher('finance')" class="text-xs font-semibold text-brand hover:underline">عرض الكل</button>
+              </div>
+              <div class="p-6 pt-2 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                      <th class="pb-3 text-start font-medium">الطالب</th>
+                      <th class="pb-3 text-start font-medium">المبلغ</th>
+                      <th class="pb-3 text-start font-medium">الطريقة</th>
+                      <th class="pb-3 text-start font-medium">التاريخ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${mockPayments.map(p => `
+                      <tr class="border-b border-slate-200 dark:border-slate-700 last:border-0">
+                        <td class="py-3 font-medium">${p.student}</td>
+                        <td class="py-3 font-bold text-success">${formatCurrency(p.amount)}</td>
+                        <td class="py-3 text-slate-500 dark:text-slate-400">${p.method}</td>
+                        <td class="py-3 text-slate-500 dark:text-slate-400">${p.date}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="p-6 pb-2"><h3 class="text-lg font-bold">مؤشرات سريعة</h3></div>
+              <div class="p-6 pt-2 space-y-4">
+                <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="flex items-center gap-2">
+                    <div class="grid h-8 w-8 place-items-center rounded-lg bg-success/10 text-success"><i data-lucide="check-square" class="h-4 w-4"></i></div>
+                    <div class="text-sm font-medium">نسبة الحضور</div>
+                  </div>
+                  <div class="text-sm font-extrabold">92%</div>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="flex items-center gap-2">
+                    <div class="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-brand"><i data-lucide="trending-up" class="h-4 w-4"></i></div>
+                    <div class="text-sm font-medium">نسبة النجاح</div>
+                  </div>
+                  <div class="text-sm font-extrabold">88%</div>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+                  <div class="flex items-center gap-2">
+                    <div class="grid h-8 w-8 place-items-center rounded-lg bg-gold/10 text-gold"><i data-lucide="wallet" class="h-4 w-4"></i></div>
+                    <div class="text-sm font-medium">المستحقات</div>
+                  </div>
+                  <div class="text-sm font-extrabold">4,200 ج</div>
+                </div>
+                <button onclick="goTeacher('reports')" class="w-full inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+                  التقارير التفصيلية <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+      setTimeout(initRevenueChart, 50);
+    }
+
+    function initRevenueChart() {
+      const ctx = document.getElementById('revenueChart');
+      if (!ctx) return;
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر'],
+          datasets: [
+            { label: 'الإيرادات', data: [8000, 9500, 12000, 11000, 15000, 18500], borderColor: '#2563EB', backgroundColor: 'rgba(37, 99, 235, 0.1)', fill: true, tension: 0.4 },
+            { label: 'المصروفات', data: [2000, 2500, 3000, 2800, 3500, 4000], borderColor: '#D6A84F', backgroundColor: 'rgba(214, 168, 79, 0.1)', fill: true, tension: 0.4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } } },
+          scales: { y: { beginAtZero: true, ticks: { font: { family: 'Cairo' } } }, x: { ticks: { font: { family: 'Cairo' } } } }
+        }
+      });
+    }
+
+    // ============ STUDENTS PAGE ============
+    function renderStudents() {
+      const statusMap = { active: { label: 'نشط', cls: 'success' }, pending: { label: 'معلق', cls: 'gold' }, expired: { label: 'منتهي', cls: 'danger' } };
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">الطلاب</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">إدارة جميع طلابك، اشتراكاتهم، ومجموعاتهم.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="alert('سيتم تصدير Excel في النسخة الكاملة')" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-50">
+                <i data-lucide="download" class="h-4 w-4"></i> تصدير
+              </button>
+              <button onclick="showAddStudent()" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+                <i data-lucide="plus" class="h-4 w-4"></i> إضافة طالب
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('إجمالي الطلاب', '248', 'users', 'brand')}
+            ${statCard('نشط', '221', 'check-circle', 'success')}
+            ${statCard('قيد المراجعة', '18', 'clock', 'gold')}
+            ${statCard('منتهي', '9', 'x-circle', 'danger')}
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="flex flex-wrap items-center gap-3 p-6 pb-3">
+              <div class="relative min-w-[240px] flex-1">
+                <i data-lucide="search" class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input id="student-search" oninput="filterStudents()" placeholder="ابحث بالاسم أو رقم الهاتف..." class="h-10 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pr-10 pl-4 text-sm" />
+              </div>
+              <div class="flex gap-1 rounded-lg border border-slate-200 dark:border-slate-700 p-1">
+                <button onclick="filterByStatus('all', this)" class="status-btn rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white">الكل</button>
+                <button onclick="filterByStatus('active', this)" class="status-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100">نشط</button>
+                <button onclick="filterByStatus('pending', this)" class="status-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100">معلق</button>
+                <button onclick="filterByStatus('expired', this)" class="status-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100">منتهي</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="border-y border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">
+                  <tr>
+                    <th class="p-4 text-start font-medium">الطالب</th>
+                    <th class="p-4 text-start font-medium">الهاتف</th>
+                    <th class="p-4 text-start font-medium">الصف</th>
+                    <th class="p-4 text-start font-medium">المجموعات</th>
+                    <th class="p-4 text-start font-medium">الحضور</th>
+                    <th class="p-4 text-start font-medium">الحالة</th>
+                    <th class="p-4"></th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      renderStudentsTable(mockStudents);
+      lucide.createIcons();
+    }
+
+    function renderStudentsTable(list) {
+      const statusMap = { active: { label: 'نشط', cls: 'success' }, pending: { label: 'معلق', cls: 'gold' }, expired: { label: 'منتهي', cls: 'danger' } };
+      const statusColors = { success: 'bg-success/10 text-success border-success/20', gold: 'bg-gold/10 text-gold border-gold/20', danger: 'bg-danger/10 text-danger border-danger/20' };
+      const tbody = document.getElementById('students-tbody');
+      if (!tbody) return;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-12 text-center text-sm text-slate-500">لا يوجد طلاب مطابقون</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(s => `
+        <tr class="border-b border-slate-200 dark:border-slate-700 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-navy text-xs font-bold text-white">
+                ${s.name.split(' ').map(w => w[0]).slice(0, 2).join('')}
+              </div>
+              <div>
+                <div class="font-semibold">${s.name}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.id.toUpperCase()}</div>
+              </div>
+            </div>
+          </td>
+          <td class="p-4 text-slate-500 dark:text-slate-400">${s.phone}</td>
+          <td class="p-4 text-slate-500 dark:text-slate-400">${s.grade}</td>
+          <td class="p-4">
+            <div class="flex flex-wrap gap-1">
+              ${s.groups.map(g => `<span class="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">${g}</span>`).join('')}
+            </div>
+          </td>
+          <td class="p-4">
+            <div class="flex items-center gap-2">
+              <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                <div class="h-full ${s.attendance >= 85 ? 'bg-success' : s.attendance >= 70 ? 'bg-gold' : 'bg-danger'}" style="width: ${s.attendance}%"></div>
+              </div>
+              <span class="text-xs font-semibold">${s.attendance}%</span>
+            </div>
+          </td>
+          <td class="p-4">
+            <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusColors[statusMap[s.status].cls]}">${statusMap[s.status].label}</span>
+          </td>
+          <td class="p-4">
+            <button onclick="alert('سيتم فتح ملف الطالب: ${s.name}')" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+              <i data-lucide="more-vertical" class="h-4 w-4"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    let currentFilter = 'all';
+    function filterStudents() {
+      const q = document.getElementById('student-search').value.toLowerCase();
+      let list = mockStudents;
+      if (currentFilter !== 'all') list = list.filter(s => s.status === currentFilter);
+      if (q) list = list.filter(s => s.name.includes(q) || s.phone.includes(q) || s.grade.includes(q));
+      renderStudentsTable(list);
+    }
+    function filterByStatus(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('.status-btn').forEach(b => {
+        b.className = 'status-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100';
+      });
+      btn.className = 'status-btn rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white';
+      filterStudents();
+    }
+
+    // ============ ADD STUDENT MODAL ============
+    function showAddStudent() {
+      const modal = document.createElement('div');
+      modal.id = 'add-student-modal';
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop';
+      modal.innerHTML = `
+        <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-premium animate-slide-up">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-lg font-bold">إضافة طالب جديد</h3>
+            <button onclick="document.getElementById('add-student-modal').remove()" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+              <i data-lucide="x" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <form onsubmit="addStudent(event)" class="space-y-4">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium">الاسم الكامل *</label>
+              <input id="new-name" required class="h-11 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1.5 block text-sm font-medium">الهاتف</label>
+                <input id="new-phone" class="h-11 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium">الصف</label>
+                <input id="new-grade" class="h-11 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="document.getElementById('add-student-modal').remove()" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-semibold">إلغاء</button>
+              <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white">حفظ الطالب</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      lucide.createIcons();
+    }
+    function addStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-name').value;
+      const phone = document.getElementById('new-phone').value || '—';
+      const grade = document.getElementById('new-grade').value || '—';
+      mockStudents.unshift({
+        id: 's' + (mockStudents.length + 1),
+        name, phone, grade,
+        groups: [], status: 'active', attendance: 0,
+      });
+      document.getElementById('add-student-modal').remove();
+      renderStudents();
+    }
+
+    // ============ GROUPS ============
+    function renderGroups() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">المجموعات</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">نظّم مجموعاتك، اربط طلابك، وتابع الأداء.</p>
+            </div>
+            <button onclick="alert('سيتم فتح نموذج إنشاء مجموعة')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> مجموعة جديدة
+            </button>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            ${mockGroups.map(g => `
+              <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card transition hover:shadow-premium">
+                <div class="relative h-24 bg-gradient-to-br ${g.color} p-4 text-white">
+                  <div class="absolute -bottom-6 -left-6 h-24 w-24 rounded-full bg-white/20"></div>
+                  <div class="relative flex items-start justify-between">
+                    <div>
+                      <div class="text-xs font-medium text-white/80">${g.subject} · ${g.grade}</div>
+                      <div class="mt-1 text-xl font-extrabold">${g.name}</div>
+                    </div>
+                    <button class="grid h-8 w-8 place-items-center rounded-lg bg-white/20 hover:bg-white/30"><i data-lucide="more-vertical" class="h-4 w-4"></i></button>
+                  </div>
+                </div>
+                <div class="p-6 space-y-3">
+                  <div class="flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400"><i data-lucide="users" class="h-4 w-4"></i> ${g.students} طالب</div>
+                    <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">${formatCurrency(g.fee)} / شهر</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><i data-lucide="clock" class="h-3.5 w-3.5"></i> ${g.schedule}</div>
+                  <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i> ${g.location}</div>
+                  <button onclick="alert('إدارة المجموعة: ${g.name}')" class="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-sm font-semibold hover:bg-slate-50">إدارة المجموعة</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ LESSONS ============
+    function renderLessons() {
+      const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">الحصص والجداول</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">نظّم حصصك الأسبوعية، وتجنب تعارض المواعيد.</p>
+            </div>
+            <button onclick="alert('سيتم فتح نموذج إنشاء حصة')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> حصة جديدة
+            </button>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-card">
+            <div class="grid grid-cols-7 gap-2">
+              ${days.map(d => `<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">${d}</div>`).join('')}
+              ${days.map(d => {
+                const dayLessons = mockLessons.filter(l => l.day === d);
+                return `<div class="min-h-[160px] rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-2 space-y-1.5">
+                  ${dayLessons.map(l => `
+                    <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-sm">
+                      <div class="mb-1 h-1 w-8 rounded-full ${l.color}"></div>
+                      <div class="text-[11px] font-bold leading-tight">${l.title}</div>
+                      <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">${l.time}</div>
+                    </div>
+                  `).join('')}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            ${mockLessons.map(l => `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">${l.day}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">${l.time}</span>
+                </div>
+                <div class="mt-3 text-sm font-bold">${l.title}</div>
+                <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">${l.group}</div>
+                <div class="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i> ${l.location}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ ATTENDANCE ============
+    let attendanceState = {};
+    function renderAttendance() {
+      attendanceState = Object.fromEntries(mockStudents.map(s => [s.id, 'present']));
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">تسجيل الحضور</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">مجموعة المتفوقين · التفاضل - مراجعة · اليوم 6:00 م</p>
+            </div>
+            <button onclick="saveAttendance()" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="save" class="h-4 w-4"></i> حفظ الحضور
+            </button>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-4" id="attendance-stats"></div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="p-6 pb-2"><h3 class="text-lg font-bold">قائمة الطلاب</h3></div>
+            <div class="p-6 pt-2 space-y-2" id="attendance-list"></div>
+          </div>
+        </div>
+      `;
+      renderAttendanceList();
+      lucide.createIcons();
+    }
+
+    function renderAttendanceList() {
+      const statuses = {
+        present: { label: 'حاضر', icon: 'check-circle-2', cls: 'bg-success text-white' },
+        absent: { label: 'غائب', icon: 'x-circle', cls: 'bg-danger text-white' },
+        late: { label: 'متأخر', icon: 'clock', cls: 'bg-gold text-white' },
+        excused: { label: 'بعذر', icon: 'alert-circle', cls: 'bg-navy text-white' },
+      };
+
+      // Stats
+      const counts = Object.values(attendanceState).reduce((acc, v) => { acc[v] = (acc[v] || 0) + 1; return acc; }, {});
+      const statColors = { present: 'success', absent: 'danger', late: 'gold', excused: 'navy' };
+      const statColorClasses = { success: 'bg-success/10 text-success', danger: 'bg-danger/10 text-danger', gold: 'bg-gold/10 text-gold', navy: 'bg-navy/10 text-navy' };
+      document.getElementById('attendance-stats').innerHTML = Object.keys(statuses).map(s => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-card">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">${statuses[s].label}</div>
+            <div class="grid h-8 w-8 place-items-center rounded-lg ${statColorClasses[statColors[s]]}"><i data-lucide="${statuses[s].icon}" class="h-4 w-4"></i></div>
+          </div>
+          <div class="mt-2 text-2xl font-extrabold">${counts[s] || 0}</div>
+        </div>
+      `).join('');
+
+      // List
+      document.getElementById('attendance-list').innerHTML = mockStudents.map(s => `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+          <div class="flex items-center gap-3">
+            <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-navy text-xs font-bold text-white">
+              ${s.name.split(' ').map(w => w[0]).slice(0, 2).join('')}
+            </div>
+            <div>
+              <div class="text-sm font-bold">${s.name}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.grade}</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            ${Object.keys(statuses).map(st => {
+              const active = attendanceState[s.id] === st;
+              return `<button onclick="setAttendance('${s.id}', '${st}')" class="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${active ? statuses[st].cls + ' border-transparent' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50'}">
+                <i data-lucide="${statuses[st].icon}" class="h-3.5 w-3.5"></i> ${statuses[st].label}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function setAttendance(id, status) {
+      attendanceState[id] = status;
+      renderAttendanceList();
+    }
+    function saveAttendance() {
+      alert('✅ تم حفظ الحضور بنجاح');
+    }
+
+    // ============ EXAMS ============
+    function renderExams() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">الامتحانات</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">أنشئ امتحانات إلكترونية أو ورقية، وتابع النتائج.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="alert('بنك الأسئلة')" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-50">
+                <i data-lucide="file-text" class="h-4 w-4"></i> بنك الأسئلة
+              </button>
+              <button onclick="alert('سيتم فتح نموذج إنشاء امتحان')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+                <i data-lucide="plus" class="h-4 w-4"></i> امتحان جديد
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            ${mockExams.map(e => {
+              const statusMap = {
+                published: { label: 'منشور', cls: 'bg-success/10 text-success border-success/20' },
+                draft: { label: 'مسودة', cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700' },
+                scheduled: { label: 'مجدول', cls: 'bg-gold/10 text-gold border-gold/20' },
+              };
+              return `
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card transition hover:shadow-premium">
+                  <div class="p-5">
+                    <div class="flex items-start justify-between">
+                      <div class="grid h-11 w-11 place-items-center rounded-xl bg-brand/10 text-brand"><i data-lucide="file-text" class="h-5 w-5"></i></div>
+                      <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMap[e.status].cls}">${statusMap[e.status].label}</span>
+                    </div>
+                    <div class="mt-3 text-base font-bold">${e.title}</div>
+                    <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">${e.group} · ${e.mode}</div>
+                    <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+                      <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2 text-center">
+                        <div class="text-slate-500 dark:text-slate-400">الدرجة</div>
+                        <div class="mt-0.5 font-extrabold">${e.total}</div>
+                      </div>
+                      <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2 text-center">
+                        <div class="text-slate-500 dark:text-slate-400">المدة</div>
+                        <div class="mt-0.5 font-extrabold">${e.duration} د</div>
+                      </div>
+                    </div>
+                    <button onclick="alert('إدارة الامتحان: ${e.title}')" class="mt-4 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-sm font-semibold hover:bg-slate-50">إدارة الامتحان</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ QUESTION BANK ============
+    function renderQuestionBank() {
+      const questions = [
+        { type: 'اختيار', prompt: 'ما هو مشتق الدالة f(x) = x²؟', score: 2, difficulty: 'سهل' },
+        { type: 'صح/خطأ', prompt: 'مشتق الثابت يساوي صفر.', score: 1, difficulty: 'متوسط' },
+        { type: 'أكمل', prompt: '∫ 2x dx = _____ + C', score: 2, difficulty: 'متوسط' },
+        { type: 'مقالي', prompt: 'اشرح مفهوم المشتقة بمثال.', score: 5, difficulty: 'صعب' },
+      ];
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">بنك الأسئلة</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">مكتبتك الخاصة من الأسئلة.</p>
+            </div>
+            <button onclick="alert('إضافة سؤال جديد')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> سؤال جديد
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${questions.map(q => `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">${q.type}</span>
+                      <span class="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-semibold">${q.score} درجة</span>
+                      <span class="inline-flex items-center rounded-full border border-gold/20 bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold">${q.difficulty}</span>
+                    </div>
+                    <p class="mt-3 text-sm leading-relaxed">${q.prompt}</p>
+                  </div>
+                  <div class="flex gap-1">
+                    <button onclick="alert('تعديل')" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="pencil" class="h-3.5 w-3.5"></i></button>
+                    <button onclick="alert('حذف')" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-danger/10 text-danger"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ ASSIGNMENTS ============
+    function renderAssignments() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">الواجبات</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">أنشئ واجبات واستقبل تسليمات طلابك.</p>
+            </div>
+            <button onclick="alert('إنشاء واجب جديد')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> واجب جديد
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-base font-bold">واجب التفاضل - الوحدة الأولى</h3>
+                    <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">نشط</span>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1"><i data-lucide="users" class="h-3 w-3"></i> المتفوقين</span>
+                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="h-3 w-3"></i> التسليم 15 ديسمبر</span>
+                    <span class="flex items-center gap-1"><i data-lucide="file-text" class="h-3 w-3"></i> 10 درجات</span>
+                  </div>
+                  <div class="mt-3 grid gap-2 sm:grid-cols-3">
+                    <div class="rounded-lg bg-brand/5 p-2 text-center"><div class="text-[10px] text-slate-500">تم التسليم</div><div class="text-sm font-bold text-brand">18 / 24</div></div>
+                    <div class="rounded-lg bg-success/5 p-2 text-center"><div class="text-[10px] text-slate-500">مُصحّح</div><div class="text-sm font-bold text-success">12 / 18</div></div>
+                    <div class="rounded-lg bg-gold/5 p-2 text-center"><div class="text-[10px] text-slate-500">نسبة التسليم</div><div class="text-sm font-bold text-gold">75%</div></div>
+                  </div>
+                </div>
+                <button onclick="alert('التفاصيل')" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-50">التفاصيل</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ FINANCE ============
+    function renderFinance() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">الإدارة المالية</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">مدفوعات، مصروفات، مستحقات وتقارير مالية.</p>
+            </div>
+            <button onclick="alert('تسجيل دفعة جديدة')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> تسجيل دفعة
+            </button>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('إجمالي الإيرادات', '32,500 ج', 'trending-up', 'success', { value: 12, up: true })}
+            ${statCard('إجمالي المصروفات', '4,200 ج', 'trending-down', 'gold', { value: 3, up: false })}
+            ${statCard('صافي الربح', '28,300 ج', 'wallet', 'brand', { value: 15, up: true })}
+            ${statCard('المستحقات', '4,800 ج', 'wallet', 'danger')}
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="p-6 pb-2"><h3 class="text-lg font-bold">نظرة على الإيرادات والمصروفات</h3></div>
+            <div class="p-6 pt-2"><canvas id="financeChart" height="200"></canvas></div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="flex items-center justify-between p-6 pb-2">
+              <h3 class="text-lg font-bold">آخر المدفوعات</h3>
+              <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">4 عمليات</span>
+            </div>
+            <div class="p-6 pt-2 overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                  <tr>
+                    <th class="pb-3 text-start font-medium">الطالب</th>
+                    <th class="pb-3 text-start font-medium">المبلغ</th>
+                    <th class="pb-3 text-start font-medium">الطريقة</th>
+                    <th class="pb-3 text-start font-medium">التاريخ</th>
+                    <th class="pb-3 text-start font-medium"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${mockPayments.map(p => `
+                    <tr class="border-b border-slate-200 dark:border-slate-700 last:border-0">
+                      <td class="py-3 font-medium">${p.student}</td>
+                      <td class="py-3 font-bold text-success">${formatCurrency(p.amount)}</td>
+                      <td class="py-3 text-slate-500 dark:text-slate-400">${p.method}</td>
+                      <td class="py-3 text-slate-500 dark:text-slate-400">${p.date}</td>
+                      <td class="py-3"><button class="rounded-lg px-3 py-1 text-xs font-semibold text-brand hover:bg-brand/10">إيصال</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+      setTimeout(() => {
+        const ctx = document.getElementById('financeChart');
+        if (!ctx) return;
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر'],
+            datasets: [
+              { label: 'الإيرادات', data: [8000, 9500, 12000, 11000, 15000, 18500], borderColor: '#16A36A', backgroundColor: 'rgba(22, 163, 106, 0.1)', fill: true, tension: 0.4 },
+              { label: 'المصروفات', data: [2000, 2500, 3000, 2800, 3500, 4000], borderColor: '#DC4545', backgroundColor: 'rgba(220, 69, 69, 0.1)', fill: true, tension: 0.4 }
+            ]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } } } }
+        });
+      }, 50);
+    }
+
+    // ============ REPORTS ============
+    function renderReports() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">التقارير والإحصائيات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">رؤية كاملة لأداء مدرستك.</p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('نمو الطلاب', '+12%', 'users', 'brand', { value: 12, up: true })}
+            ${statCard('نسبة الحضور', '92%', 'check-square', 'success', { value: 3, up: true })}
+            ${statCard('نسبة النجاح', '88%', 'trending-up', 'gold')}
+            ${statCard('متوسط الدرجات', '85%', 'bar-chart-3', 'navy', { value: 2, up: true })}
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="p-6 pb-2"><h3 class="text-lg font-bold">الإيرادات على مدار 6 شهور</h3></div>
+              <div class="p-6 pt-2"><canvas id="reportsChart" height="200"></canvas></div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="p-6 pb-2"><h3 class="text-lg font-bold">توزيع الدرجات</h3></div>
+              <div class="p-6 pt-2"><canvas id="gradesPie" height="200"></canvas></div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+      setTimeout(() => {
+        const ctx1 = document.getElementById('reportsChart');
+        if (ctx1) {
+          new Chart(ctx1, {
+            type: 'bar',
+            data: {
+              labels: ['مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر'],
+              datasets: [{ label: 'الإيرادات', data: [8000, 9500, 12000, 11000, 15000, 18500], backgroundColor: '#2563EB', borderRadius: 8 }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+          });
+        }
+        const ctx2 = document.getElementById('gradesPie');
+        if (ctx2) {
+          new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+              labels: ['ممتاز', 'جيد جداً', 'جيد', 'ضعيف'],
+              datasets: [{ data: [12, 8, 6, 3], backgroundColor: ['#16A36A', '#2563EB', '#D6A84F', '#DC4545'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } } } }
+          });
+        }
+      }, 50);
+    }
+
+    // ============ ANNOUNCEMENTS ============
+    function renderAnnouncements() {
+      const anns = [
+        { title: 'تأجيل حصة السبت القادم', scope: 'كل الطلاب', body: 'سيتم تأجيل حصة السبت القادم إلى الأحد في نفس الوقت.', date: '2024-10-05' },
+        { title: 'مراجعة إضافية للمتفوقين', scope: 'المتفوقين', body: 'تمت إضافة مراجعة إضافية يوم الخميس الساعة 6 مساءً.', date: '2024-10-03' },
+        { title: 'نشر نتائج امتحان الشهر الأول', scope: 'كل الطلاب', body: 'تم نشر النتائج، يمكنكم مراجعتها من صفحة النتائج.', date: '2024-10-01' },
+      ];
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-4xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">الإعلانات</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">أرسل إعلانات فورية لكل الطلاب.</p>
+            </div>
+            <button onclick="alert('إنشاء إعلان جديد')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> إعلان جديد
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${anns.map(a => `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-flex items-center rounded-full border ${a.scope === 'كل الطلاب' ? 'border-brand/20 bg-brand/10 text-brand' : 'border-gold/20 bg-gold/10 text-gold'} px-2.5 py-0.5 text-xs font-semibold">${a.scope}</span>
+                    <h3 class="mt-2 text-base font-bold">${a.title}</h3>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">${a.body}</p>
+                    <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">${formatDate(a.date)}</div>
+                  </div>
+                  <button onclick="alert('حذف')" class="text-danger"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ ASSISTANTS ============
+    function renderAssistants() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold md:text-3xl">المساعدون</h1>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">أضف مساعدين بصلاحيات محددة.</p>
+            </div>
+            <button onclick="alert('إضافة مساعد')" class="inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              <i data-lucide="plus" class="h-4 w-4"></i> إضافة مساعد
+            </button>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-card">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-gold to-amber-600 text-lg font-bold text-white">س.م</div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-base font-bold">سلمى المساعدة</div>
+                    <span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">نشط</span>
+                  </div>
+                  <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">assistant@tm.app</div>
+                  <div class="mt-2 flex flex-wrap gap-1">
+                    <span class="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">عرض الطلاب</span>
+                    <span class="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">إضافة طلاب</span>
+                    <span class="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">تسجيل الحضور</span>
+                    <span class="rounded-md bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">عرض الحصص</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ SETTINGS ============
+    function renderSettings() {
+      document.getElementById('teacher-main').innerHTML = `
+        <div class="mx-auto max-w-4xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الإعدادات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">بياناتك الشخصية وإعدادات الحساب.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="p-6 pb-2"><h3 class="text-lg font-bold">الملف الشخصي</h3></div>
+            <div class="p-6 pt-2">
+              <div class="flex items-center gap-4">
+                <div class="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand to-navy text-2xl font-bold text-white">أ.م</div>
+                <div>
+                  <div class="text-lg font-bold">أحمد محمود</div>
+                  <div class="text-sm text-slate-500 dark:text-slate-400">teacher@tm.app</div>
+                  <span class="mt-1 inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">رياضيات</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="p-6 pb-2"><h3 class="text-lg font-bold">الاستخدامات</h3></div>
+            <div class="p-6 pt-2 grid gap-4 sm:grid-cols-3">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                <div class="flex items-center justify-between">
+                  <div><div class="text-xs text-slate-500 dark:text-slate-400">الطلاب</div><div class="mt-1 text-2xl font-extrabold">248</div></div>
+                  <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand"><i data-lucide="users" class="h-5 w-5"></i></div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                <div class="flex items-center justify-between">
+                  <div><div class="text-xs text-slate-500 dark:text-slate-400">المجموعات</div><div class="mt-1 text-2xl font-extrabold">12</div></div>
+                  <div class="grid h-10 w-10 place-items-center rounded-xl bg-gold/10 text-gold"><i data-lucide="users-round" class="h-5 w-5"></i></div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                <div class="flex items-center justify-between">
+                  <div><div class="text-xs text-slate-500 dark:text-slate-400">الامتحانات</div><div class="mt-1 text-2xl font-extrabold">18</div></div>
+                  <div class="grid h-10 w-10 place-items-center rounded-xl bg-success/10 text-success"><i data-lucide="file-text" class="h-5 w-5"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ STUDENT PORTAL ============
+    function renderStudentNav(active) {
+      const items = [
+        { id: 'home', label: 'الرئيسية', icon: 'layout-dashboard' },
+        { id: 'teachers', label: 'المدرسون', icon: 'book-open' },
+        { id: 'groups', label: 'مجموعاتي', icon: 'users' },
+        { id: 'lessons', label: 'جدول الحصص', icon: 'calendar' },
+        { id: 'attendance', label: 'الحضور', icon: 'check-square' },
+        { id: 'exams', label: 'الامتحانات', icon: 'file-text' },
+        { id: 'results', label: 'النتائج', icon: 'bar-chart-3' },
+        { id: 'assignments', label: 'الواجبات', icon: 'clipboard-list' },
+        { id: 'announcements', label: 'الإعلانات', icon: 'megaphone' },
+        { id: 'notifications', label: 'الإشعارات', icon: 'bell' },
+      ];
+      document.getElementById('student-nav').innerHTML = items.map(i => `
+        <button onclick="goStudent('${i.id}')" class="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active === i.id ? 'bg-success text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+          <i data-lucide="${i.icon}" class="h-4 w-4"></i> ${i.label}
+        </button>
+      `).join('');
+    }
+
+    function goStudent(section) {
+      renderStudentNav(section);
+      if (section === 'home') renderStudentHome();
+      else if (section === 'teachers') renderStudentTeachers();
+      else if (section === 'groups') renderStudentGroups();
+      else if (section === 'lessons') renderStudentLessons();
+      else if (section === 'attendance') renderStudentAttendance();
+      else if (section === 'exams') renderStudentExams();
+      else if (section === 'results') renderStudentResults();
+      else if (section === 'assignments') renderStudentAssignments();
+      else if (section === 'announcements') renderStudentAnnouncements();
+      else if (section === 'notifications') renderStudentNotifications();
+      toggleSidebarIfOpen();
+      lucide.createIcons();
+    }
+
+    function renderStudentHome() {
+      renderStudentNav('home');
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">أهلاً محمد 👋</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">إليك نظرة سريعة على يومك الدراسي.</p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('المدرسون', '3', 'graduation-cap', 'brand')}
+            ${statCard('المجموعات', '4', 'book-open', 'gold')}
+            ${statCard('نسبة الحضور', '94%', 'check-square', 'success')}
+            ${statCard('واجبات مستحقة', '2', 'clipboard-list', 'danger')}
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold">الحصص القادمة</h3>
+                <button onclick="goStudent('lessons')" class="text-xs font-semibold text-brand hover:underline">عرض الكل</button>
+              </div>
+              <div class="p-6 pt-2 space-y-3">
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                  <div class="text-sm font-bold">التفاضل - مراجعة</div>
+                  <div class="mt-1 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="h-3 w-3"></i> المتفوقين</span>
+                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="h-3 w-3"></i> السبت</span>
+                    <span class="flex items-center gap-1"><i data-lucide="clock" class="h-3 w-3"></i> 6:00 م</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                  <div class="text-sm font-bold">التكامل - الدرس 3</div>
+                  <div class="mt-1 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="h-3 w-3"></i> المراجعة</span>
+                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="h-3 w-3"></i> الاثنين</span>
+                    <span class="flex items-center gap-1"><i data-lucide="clock" class="h-3 w-3"></i> 7:00 م</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold">امتحانات متاحة</h3>
+                <button onclick="goStudent('exams')" class="text-xs font-semibold text-brand hover:underline">عرض الكل</button>
+              </div>
+              <div class="p-6 pt-2 space-y-3">
+                <button onclick="goStudent('exams')" class="w-full text-right rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:border-brand/40 transition">
+                  <div class="text-sm font-bold">امتحان الشهر الأول</div>
+                  <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">المتفوقين · 20 درجة</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentTeachers() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">المدرسون</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">جميع المدرسين المشترك معهم.</p>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="h-20 bg-gradient-to-br from-success to-emerald-700"></div>
+              <div class="p-6 -mt-8">
+                <div class="grid h-16 w-16 place-items-center rounded-2xl border-4 border-white dark:border-slate-900 bg-white text-lg font-bold text-success shadow-md">أ.م</div>
+                <div class="mt-3">
+                  <div class="text-lg font-bold">أحمد محمود</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">رياضيات</div>
+                  <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">teacher@tm.app</div>
+                </div>
+                <div class="mt-3 flex gap-2 text-xs">
+                  <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">2 مجموعة</span>
+                  <span class="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-semibold">1 مادة</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentGroups() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">مجموعاتي</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">كل المجموعات التي تشترك بها.</p>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            ${mockGroups.slice(0, 2).map(g => `
+              <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+                <div class="bg-gradient-to-br from-brand to-navy p-5 text-white">
+                  <div class="text-xs text-white/70">${g.subject}</div>
+                  <div class="mt-1 text-lg font-bold">${g.name}</div>
+                </div>
+                <div class="p-4 space-y-2">
+                  <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i> أحمد محمود</div>
+                  <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><i data-lucide="clock" class="h-3.5 w-3.5"></i> ${g.schedule}</div>
+                  <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i> ${g.location}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentLessons() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">جدول الحصص</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">كل حصصك القادمة.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-card space-y-3">
+            ${mockLessons.map(l => `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold">${l.title}</div>
+                    <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">${l.group}</div>
+                    <div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+                      <span class="flex items-center gap-1"><i data-lucide="calendar" class="h-3 w-3"></i> ${l.day}</span>
+                      <span class="flex items-center gap-1"><i data-lucide="clock" class="h-3 w-3"></i> ${l.time}</span>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">قادمة</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentAttendance() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">سجل الحضور</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">حضورك عبر كل حصصك.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('نسبة الحضور', '94%', 'check-circle-2', 'success')}
+            ${statCard('حضور', '45', 'check-circle-2', 'brand')}
+            ${statCard('غياب', '3', 'x-circle', 'danger')}
+            ${statCard('تأخير', '2', 'clock', 'gold')}
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card divide-y divide-slate-200 dark:divide-slate-700">
+            ${mockLessons.slice(0, 3).map(l => `
+              <div class="flex items-center justify-between p-4">
+                <div>
+                  <div class="text-sm font-bold">${l.title}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${l.day} · ${l.group}</div>
+                </div>
+                <span class="inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">
+                  <i data-lucide="check-circle-2" class="h-3 w-3"></i> حاضر
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentExams() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الامتحانات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">امتحاناتك المتاحة وأداؤك السابق.</p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-card">
+              <div class="flex items-center justify-between">
+                <div><div class="text-xs text-slate-500 dark:text-slate-400">متاح الآن</div><div class="mt-1 text-2xl font-extrabold text-brand">1</div></div>
+                <i data-lucide="file-text" class="h-8 w-8 text-brand"></i>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-card">
+              <div class="flex items-center justify-between">
+                <div><div class="text-xs text-slate-500 dark:text-slate-400">تم أداؤها</div><div class="mt-1 text-2xl font-extrabold text-success">3</div></div>
+                <i data-lucide="check-circle-2" class="h-8 w-8 text-success"></i>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-card">
+              <div class="flex items-center justify-between">
+                <div><div class="text-xs text-slate-500 dark:text-slate-400">فاتتك</div><div class="mt-1 text-2xl font-extrabold text-danger">0</div></div>
+                <i data-lucide="clock" class="h-8 w-8 text-danger"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="p-6 pb-2"><h3 class="text-lg font-bold">الامتحانات المتاحة</h3></div>
+            <div class="p-6 pt-2">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold">امتحان الشهر الأول</div>
+                    <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">المتفوقين</div>
+                  </div>
+                  <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">20 درجة</span>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span class="flex items-center gap-1"><i data-lucide="file-text" class="h-3 w-3"></i> 5 أسئلة</span>
+                  <span class="flex items-center gap-1"><i data-lucide="clock" class="h-3 w-3"></i> 60 دقيقة</span>
+                </div>
+                <button onclick="alert('سيتم فتح تجربة الامتحان')" class="mt-3 inline-flex items-center gap-1 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+                  ابدأ الامتحان <i data-lucide="arrow-left" class="h-3 w-3"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentResults() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">النتائج</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">كل امتحاناتك ودرجاتك.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-3">
+            ${statCard('عدد الامتحانات', '3', 'bar-chart-3', 'brand')}
+            ${statCard('المعدل العام', '85%', 'trending-up', 'success')}
+            ${statCard('امتحانات ناجحة', '3 / 3', 'award', 'gold')}
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card divide-y divide-slate-200 dark:divide-slate-700">
+            <button class="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800">
+              <div class="text-right">
+                <div class="text-sm font-bold">امتحان الشهر الأول</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">15 نوفمبر 2024</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-brand">17 / 20</div>
+                <span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">85%</span>
+              </div>
+            </button>
+            <button class="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800">
+              <div class="text-right">
+                <div class="text-sm font-bold">اختبار التفاضل</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">20 نوفمبر 2024</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-brand">13 / 15</div>
+                <span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">87%</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentAssignments() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-5xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الواجبات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">واجباتك المستحقة وتسليماتك.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+            <div class="p-6 pb-2"><h3 class="text-lg font-bold">مستحقة (2)</h3></div>
+            <div class="p-6 pt-2 space-y-2">
+              <div class="rounded-xl border border-gold/30 bg-gold/5 p-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div><div class="text-sm font-bold">واجب التفاضل</div><div class="text-xs text-slate-500 dark:text-slate-400">المتفوقين</div></div>
+                  <span class="inline-flex items-center rounded-full border border-gold/20 bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold">مستحق</span>
+                </div>
+                <div class="mt-2 flex gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span class="flex items-center gap-1"><i data-lucide="calendar" class="h-3 w-3"></i> التسليم 15 ديسمبر</span>
+                  <span class="flex items-center gap-1"><i data-lucide="file-text" class="h-3 w-3"></i> 10 درجات</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentAnnouncements() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الإعلانات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">كل إعلانات مدرسيك.</p>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+              <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">كل الطلاب</span>
+              <h3 class="mt-2 text-base font-bold">تأجيل حصة السبت القادم</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">سيتم تأجيل حصة السبت القادم إلى الأحد في نفس الوقت.</p>
+              <div class="mt-3 flex gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <span class="flex items-center gap-1"><i data-lucide="graduation-cap" class="h-3 w-3"></i> أحمد محمود</span>
+                <span>5 أكتوبر 2024</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+              <span class="inline-flex items-center rounded-full border border-gold/20 bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold">المتفوقين</span>
+              <h3 class="mt-2 text-base font-bold">مراجعة إضافية</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">تمت إضافة مراجعة إضافية يوم الخميس الساعة 6 مساءً.</p>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderStudentNotifications() {
+      document.getElementById('student-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الإشعارات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">كل إشعاراتك.</p>
+          </div>
+          <div class="rounded-xl border border-brand/30 bg-brand/5 p-3 flex items-center justify-between text-sm">
+            <span class="text-brand">لديك 2 إشعار غير مقروء</span>
+            <button class="text-xs font-semibold text-brand hover:underline">تعيين الكل</button>
+          </div>
+          <div class="space-y-2">
+            <div class="rounded-xl border border-brand/30 bg-brand/5 p-4">
+              <div class="flex items-start gap-3">
+                <div class="mt-1 h-2 w-2 rounded-full bg-brand"></div>
+                <div>
+                  <div class="text-sm font-bold">📢 إعلان جديد</div>
+                  <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">تم تأجيل حصة السبت القادم إلى الأحد.</div>
+                  <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">منذ ساعتين</div>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+              <div class="flex items-start gap-3">
+                <div class="mt-1 h-2 w-2 rounded-full bg-slate-300"></div>
+                <div>
+                  <div class="text-sm font-bold">📊 تم تصحيح امتحانك</div>
+                  <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">درجتك في امتحان الشهر الأول: 17/20</div>
+                  <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">منذ يوم</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ PARENT PORTAL ============
+    function renderParentNav(active) {
+      const items = [
+        { id: 'home', label: 'الرئيسية', icon: 'layout-dashboard' },
+        { id: 'children', label: 'أبنائي', icon: 'users' },
+        { id: 'announcements', label: 'الإعلانات', icon: 'megaphone' },
+        { id: 'alerts', label: 'التنبيهات', icon: 'bell' },
+        { id: 'notifications', label: 'الإشعارات', icon: 'bell' },
+      ];
+      document.getElementById('parent-nav').innerHTML = items.map(i => `
+        <button onclick="goParent('${i.id}')" class="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active === i.id ? 'bg-gold text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+          <i data-lucide="${i.icon}" class="h-4 w-4"></i> ${i.label}
+        </button>
+      `).join('');
+    }
+
+    function goParent(section) {
+      renderParentNav(section);
+      if (section === 'home') renderParentHome();
+      else if (section === 'children') renderParentChildren();
+      else if (section === 'announcements') renderParentAnnouncements();
+      else if (section === 'alerts') renderParentAlerts();
+      else if (section === 'notifications') renderParentNotifications();
+      toggleSidebarIfOpen();
+      lucide.createIcons();
+    }
+
+    function renderParentHome() {
+      renderParentNav('home');
+      document.getElementById('parent-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">نظرة عامة على أبنائك</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">متابعة سريعة لأداء وحضور كل ابن.</p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('عدد الأبناء', '2', 'users', 'gold')}
+            ${statCard('متوسط الحضور', '94%', 'check-square', 'success')}
+            ${statCard('امتحانات أُديت', '3', 'trending-up', 'brand')}
+            ${statCard('مستحقات الشهر', '900 ج', 'wallet', 'danger')}
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2">
+            <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="h-20 bg-gradient-to-br from-gold to-amber-600"></div>
+              <div class="p-6 -mt-8">
+                <div class="grid h-16 w-16 place-items-center rounded-2xl border-4 border-white dark:border-slate-900 bg-white text-lg font-bold text-gold shadow-md">م.ع</div>
+                <div class="mt-3">
+                  <div class="text-lg font-bold">محمد علي</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">الثالث الثانوي · ابن</div>
+                </div>
+                <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2"><div class="text-slate-500 dark:text-slate-400">الحضور</div><div class="mt-0.5 text-sm font-extrabold text-success">94%</div></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2"><div class="text-slate-500 dark:text-slate-400">المعدل</div><div class="mt-0.5 text-sm font-extrabold text-brand">85%</div></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2"><div class="text-slate-500 dark:text-slate-400">مستحقات</div><div class="mt-0.5 text-sm font-extrabold text-danger">500 ج</div></div>
+                </div>
+                <button onclick="goParent('children')" class="mt-4 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-sm font-semibold hover:bg-slate-50">عرض التفاصيل</button>
+              </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="h-20 bg-gradient-to-br from-gold to-amber-600"></div>
+              <div class="p-6 -mt-8">
+                <div class="grid h-16 w-16 place-items-center rounded-2xl border-4 border-white dark:border-slate-900 bg-white text-lg font-bold text-gold shadow-md">س.ح</div>
+                <div class="mt-3">
+                  <div class="text-lg font-bold">سارة حسن</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">الثالث الثانوي · ابنة</div>
+                </div>
+                <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2"><div class="text-slate-500 dark:text-slate-400">الحضور</div><div class="mt-0.5 text-sm font-extrabold text-success">88%</div></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2"><div class="text-slate-500 dark:text-slate-400">المعدل</div><div class="mt-0.5 text-sm font-extrabold text-brand">82%</div></div>
+                  <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2"><div class="text-slate-500 dark:text-slate-400">مستحقات</div><div class="mt-0.5 text-sm font-extrabold text-danger">400 ج</div></div>
+                </div>
+                <button onclick="goParent('children')" class="mt-4 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 text-sm font-semibold hover:bg-slate-50">عرض التفاصيل</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderParentChildren() {
+      document.getElementById('parent-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">أبنائي</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">أضف أبناءك وتابع بياناتهم.</p>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-card">
+              <div class="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-gold to-amber-600 text-lg font-bold text-white">م.ع</div>
+              <div class="mt-3 text-base font-bold">محمد علي</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">الثالث الثانوي</div>
+              <div class="mt-2 inline-flex items-center rounded-full border border-gold/20 bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold">ابن</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-card">
+              <div class="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-gold to-amber-600 text-lg font-bold text-white">س.ح</div>
+              <div class="mt-3 text-base font-bold">سارة حسن</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">الثالث الثانوي</div>
+              <div class="mt-2 inline-flex items-center rounded-full border border-gold/20 bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold">ابنة</div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderParentAnnouncements() {
+      document.getElementById('parent-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الإعلانات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">إعلانات مدرسي أبنائك.</p>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+              <div class="flex gap-2">
+                <span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">كل الطلاب</span>
+                <span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">محمد علي · سارة حسن</span>
+              </div>
+              <h3 class="mt-2 text-base font-bold">تأجيل حصة السبت القادم</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">سيتم تأجيل الحصة إلى الأحد في نفس التوقيت.</p>
+              <div class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">أحمد محمود · 5 أكتوبر 2024</div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderParentAlerts() {
+      document.getElementById('parent-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">التنبيهات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">أمور تحتاج انتباهك.</p>
+          </div>
+          <div class="rounded-xl border border-brand/30 bg-white dark:bg-slate-900 shadow-card">
+            <div class="border-b border-slate-200 dark:border-slate-700 p-4">
+              <div class="flex items-center gap-2 text-brand font-bold"><i data-lucide="clock" class="h-4 w-4"></i> امتحانات قادمة</div>
+            </div>
+            <div class="p-4">
+              <div class="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+                <div class="text-sm font-bold">امتحان الشهر الأول</div>
+                <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">المتفوقين · يبدأ 15 ديسمبر · 20 درجة</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderParentNotifications() {
+      document.getElementById('parent-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الإشعارات</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">إشعارات أبنائك.</p>
+          </div>
+          <div class="space-y-2">
+            <div class="rounded-xl border border-gold/30 bg-gold/5 p-4">
+              <div class="flex items-start gap-3">
+                <div class="mt-1 h-2 w-2 rounded-full bg-gold"></div>
+                <div>
+                  <div class="text-sm font-bold">📢 إعلان جديد</div>
+                  <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">تأجيل حصة السبت لأبنائك.</div>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+              <div class="flex items-start gap-3">
+                <div class="mt-1 h-2 w-2 rounded-full bg-slate-300"></div>
+                <div>
+                  <div class="text-sm font-bold">📊 نتيجة جديدة</div>
+                  <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">محمد علي حصل على 17/20 في امتحان الشهر الأول.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ ADMIN ============
+    function renderAdminNav(active) {
+      const items = [
+        { id: 'home', label: 'الرئيسية', icon: 'layout-dashboard' },
+        { id: 'teachers', label: 'المدرسون', icon: 'graduation-cap' },
+        { id: 'students', label: 'الطلاب', icon: 'users' },
+        { id: 'parents', label: 'أولياء الأمور', icon: 'user-check' },
+        { id: 'reports', label: 'التقارير', icon: 'flag' },
+        { id: 'activity', label: 'سجل النشاط', icon: 'activity' },
+        { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+      ];
+      document.getElementById('admin-nav').innerHTML = items.map(i => `
+        <button onclick="goAdmin('${i.id}')" class="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active === i.id ? 'bg-gold text-navy shadow-sm' : 'text-white/70 hover:bg-white/10 hover:text-white'}">
+          <i data-lucide="${i.icon}" class="h-4 w-4"></i> ${i.label}
+        </button>
+      `).join('');
+    }
+
+    function goAdmin(section) {
+      renderAdminNav(section);
+      if (section === 'home') renderAdminHome();
+      else if (section === 'teachers') renderAdminTeachers();
+      else if (section === 'students') renderAdminStudents();
+      else if (section === 'parents') renderAdminParents();
+      else if (section === 'reports') renderAdminReports();
+      else if (section === 'activity') renderAdminActivity();
+      else if (section === 'settings') renderAdminSettings();
+      toggleSidebarIfOpen();
+      lucide.createIcons();
+    }
+
+    function renderAdminHome() {
+      renderAdminNav('home');
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">لوحة الإدارة المركزية</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">نظرة شاملة على المنصة.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('المدرسون', '24', 'graduation-cap', 'brand')}
+            ${statCard('الطلاب', '248', 'users', 'gold')}
+            ${statCard('أولياء الأمور', '96', 'user-check', 'navy')}
+            ${statCard('المجموعات', '52', 'users-round', 'success')}
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+              <div class="flex items-center justify-between">
+                <div><div class="text-xs text-slate-500 dark:text-slate-400">إجمالي الامتحانات</div><div class="mt-1 text-3xl font-extrabold">89</div></div>
+                <div class="grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand"><i data-lucide="file-text" class="h-7 w-7"></i></div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-card">
+              <div class="flex items-center justify-between">
+                <div><div class="text-xs text-slate-500 dark:text-slate-400">إجمالي الحصص</div><div class="mt-1 text-3xl font-extrabold">156</div></div>
+                <div class="grid h-14 w-14 place-items-center rounded-2xl bg-gold/10 text-gold"><i data-lucide="calendar" class="h-7 w-7"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold">أحدث المدرسين</h3>
+                <button onclick="goAdmin('teachers')" class="text-xs font-semibold text-brand hover:underline">عرض الكل</button>
+              </div>
+              <div class="p-6 pt-2 divide-y divide-slate-200 dark:divide-slate-700">
+                ${['أحمد محمود', 'سارة إبراهيم', 'محمد فتحي'].map((n, i) => `
+                  <div class="flex items-center justify-between py-3">
+                    <div class="flex items-center gap-2">
+                      <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-navy text-xs font-bold text-white">${n.split(' ').map(w => w[0]).slice(0, 2).join('')}</div>
+                      <div><div class="text-sm font-bold">${n}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">teacher${i+1}@tm.app</div></div>
+                    </div>
+                    <span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">نشط</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card">
+              <div class="flex items-center justify-between p-6 pb-2">
+                <h3 class="text-lg font-bold flex items-center gap-2"><i data-lucide="activity" class="h-4 w-4"></i> آخر النشاطات</h3>
+                <button onclick="goAdmin('activity')" class="text-xs font-semibold text-brand hover:underline">عرض الكل</button>
+              </div>
+              <div class="p-6 pt-2 divide-y divide-slate-200 dark:divide-slate-700">
+                <div class="py-3 text-xs"><div class="font-semibold">تفعيل مدرس</div><div class="text-slate-500 dark:text-slate-400">منذ ساعة</div></div>
+                <div class="py-3 text-xs"><div class="font-semibold">توثيق مدرس</div><div class="text-slate-500 dark:text-slate-400">منذ 3 ساعات</div></div>
+                <div class="py-3 text-xs"><div class="font-semibold">إضافة مساعد</div><div class="text-slate-500 dark:text-slate-400">أمس</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAdminTeachers() {
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">إدارة المدرسين</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">متابعة، توثيق، وتعليق حسابات المدرسين.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${statCard('إجمالي المدرسين', '24', 'graduation-cap', 'brand')}
+            ${statCard('نشطون', '20', 'check-circle', 'success')}
+            ${statCard('قيد المراجعة', '3', 'clock', 'gold')}
+            ${statCard('موقوفون', '1', 'x-circle', 'danger')}
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="border-y border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="p-4 text-start font-medium">المدرس</th>
+                  <th class="p-4 text-start font-medium">المادة</th>
+                  <th class="p-4 text-start font-medium">الطلاب</th>
+                  <th class="p-4 text-start font-medium">الحالة</th>
+                  <th class="p-4 text-start font-medium">التوثيق</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${['أحمد محمود', 'سارة إبراهيم', 'محمد فتحي', 'هدى علي'].map((n, i) => `
+                  <tr class="border-b border-slate-200 dark:border-slate-700 last:border-0">
+                    <td class="p-4">
+                      <div class="flex items-center gap-2">
+                        <div class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-navy text-xs font-bold text-white">${n.split(' ').map(w => w[0]).slice(0, 2).join('')}</div>
+                        <div><div class="font-semibold">${n}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">teacher${i+1}@tm.app</div></div>
+                      </div>
+                    </td>
+                    <td class="p-4 text-slate-500 dark:text-slate-400">${['رياضيات', 'عربي', 'إنجليزي', 'علوم'][i]}</td>
+                    <td class="p-4 text-slate-500 dark:text-slate-400">${[48, 32, 25, 18][i]}</td>
+                    <td class="p-4"><span class="inline-flex items-center rounded-full border ${i === 2 ? 'border-gold/20 bg-gold/10 text-gold' : 'border-success/20 bg-success/10 text-success'} px-2.5 py-0.5 text-xs font-semibold">${i === 2 ? 'قيد المراجعة' : 'نشط'}</span></td>
+                    <td class="p-4">${i < 3 ? '<i data-lucide="shield-check" class="h-4 w-4 text-success"></i>' : '<i data-lucide="shield-off" class="h-4 w-4 text-slate-400"></i>'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAdminStudents() {
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">الطلاب</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">عرض جميع طلاب المنصة.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="border-y border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="p-4 text-start font-medium">الطالب</th>
+                  <th class="p-4 text-start font-medium">الصف</th>
+                  <th class="p-4 text-start font-medium">المدرسون</th>
+                  <th class="p-4 text-start font-medium">المجموعات</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${mockStudents.slice(0, 5).map(s => `
+                  <tr class="border-b border-slate-200 dark:border-slate-700 last:border-0">
+                    <td class="p-4"><div class="font-semibold">${s.name}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${s.phone}</div></td>
+                    <td class="p-4 text-slate-500 dark:text-slate-400">${s.grade}</td>
+                    <td class="p-4">2</td>
+                    <td class="p-4">${s.groups.length}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAdminParents() {
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">أولياء الأمور</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">حسابات أولياء الأمور.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="border-y border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="p-4 text-start font-medium">الاسم</th>
+                  <th class="p-4 text-start font-medium">البريد</th>
+                  <th class="p-4 text-start font-medium">الأبناء</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-slate-200 dark:border-slate-700">
+                  <td class="p-4 font-semibold">أ. محمد علي</td>
+                  <td class="p-4 text-slate-500 dark:text-slate-400">parent@tm.app</td>
+                  <td class="p-4">2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAdminReports() {
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-7xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">تقارير المنصة</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">ملخص شامل.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            ${statCard('المدرسون', '24', 'graduation-cap', 'brand')}
+            ${statCard('الطلاب', '248', 'users', 'gold')}
+            ${statCard('أولياء الأمور', '96', 'user-check', 'navy')}
+            ${statCard('المجموعات', '52', 'users-round', 'success')}
+            ${statCard('الامتحانات', '89', 'file-text', 'brand')}
+            ${statCard('الحصص', '156', 'calendar', 'gold')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAdminActivity() {
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">سجل النشاط</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">كل الإجراءات الإدارية.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card divide-y divide-slate-200 dark:divide-slate-700">
+            <div class="p-4"><span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">تفعيل مدرس</span><div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">منذ ساعة</div></div>
+            <div class="p-4"><span class="inline-flex items-center rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">توثيق مدرس</span><div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">منذ 3 ساعات</div></div>
+            <div class="p-4"><span class="inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">إضافة مساعد</span><div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">أمس</div></div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderAdminSettings() {
+      document.getElementById('admin-main').innerHTML = `
+        <div class="mx-auto max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold md:text-3xl">إعدادات المنصة</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">إعدادات عامة وأمان.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-card p-6 space-y-2">
+            <div class="flex justify-between rounded-lg bg-slate-50 dark:bg-slate-800 p-3 text-sm"><span class="text-slate-500 dark:text-slate-400">اسم المنصة</span><span class="font-semibold">Teacher Manager</span></div>
+            <div class="flex justify-between rounded-lg bg-slate-50 dark:bg-slate-800 p-3 text-sm"><span class="text-slate-500 dark:text-slate-400">اللغة</span><span class="font-semibold">العربية (RTL)</span></div>
+            <div class="flex justify-between rounded-lg bg-slate-50 dark:bg-slate-800 p-3 text-sm"><span class="text-slate-500 dark:text-slate-400">تشفير كلمات المرور</span><span class="font-semibold text-success">bcrypt ✓</span></div>
+            <div class="flex justify-between rounded-lg bg-slate-50 dark:bg-slate-800 p-3 text-sm"><span class="text-slate-500 dark:text-slate-400">عزل البيانات</span><span class="font-semibold text-success">مفعّل ✓</span></div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ============ INIT ============
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+    setTimeout(() => lucide.createIcons(), 100);
+    // إعادة إنشاء الأيقونات عند التغيير
+    const observer = new MutationObserver(() => lucide.createIcons());
+    observer.observe(document.body, { childList: true, subtree: true });
+  </script>
+</body>
+</html>
